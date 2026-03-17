@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🧴 Dry Clean Orders</h1>
+    <p class="subtitle">Admin view — manage dry clean pricing and status</p>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">
+        <span class="alert-icon">{% if category == 'success' %}✅{% elif category == 'danger' %}❌{% else %}ℹ️{% endif %}</span>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if orders %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#ID</th>
+        <th>Items</th>
+        <th>Price</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      {% set items = parse_items(o.items) %}
+      <tr>
+        <td class="font-mono text-muted">#{{ o.id }}</td>
+        <td>
+          {% for i in items %}
+            <span class="badge badge-neutral" style="margin:2px;">{{ i.item }} × {{ i.qty }}</span>
+          {% endfor %}
+        </td>
+        <td class="font-mono">
+          {% if o.price %}
+            ₹{{ o.price }}
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if o.status == 'pending' %}
+            <span class="badge badge-warning">⏳ Pending</span>
+          {% elif o.status == 'confirmed' %}
+            <span class="badge badge-success">✅ Confirmed</span>
+          {% elif o.status == 'ready' %}
+            <span class="badge badge-primary">📦 Ready</span>
+          {% elif o.status == 'delivered' %}
+            <span class="badge badge-neutral">🎉 Delivered</span>
+          {% else %}
+            <span class="badge badge-neutral">{{ o.status }}</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div class="empty-state">
+  <span class="empty-icon">🧴</span>
+  <h3>No Dry Clean Orders</h3>
+  <p>No dry clean orders have been placed yet.</p>
+</div>
+{% endif %}
+
+{% endblock %}

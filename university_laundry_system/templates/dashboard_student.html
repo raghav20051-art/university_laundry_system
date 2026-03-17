@@ -1,0 +1,97 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>👕 My Laundry</h1>
+    <p class="subtitle">Track all your laundry orders in one place</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="/place_order" class="btn btn-primary">➕ Place New Order</a>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">
+        <span class="alert-icon">{% if category == 'success' %}✅{% elif category == 'danger' %}❌{% else %}ℹ️{% endif %}</span>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if orders %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#ID</th>
+        <th>Items</th>
+        <th>Service</th>
+        <th>Status</th>
+        <th>Price</th>
+        <th>Pickup Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      {% set items = parse_items(o.items) %}
+      <tr>
+        <td class="font-mono text-muted">#{{ o.id }}</td>
+        <td>
+          {% for i in items %}
+            <span class="badge badge-neutral" style="margin:2px;">{{ i.item }} × {{ i.qty }}</span>
+          {% endfor %}
+        </td>
+        <td>
+          {% if o.service_type == 'Dry Clean' %}
+            <span class="badge badge-blue">🧴 Dry Clean</span>
+          {% else %}
+            <span class="badge badge-primary">🚿 Normal Wash</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if o.status == 'pending' %}
+            <span class="badge badge-warning">⏳ Pending</span>
+          {% elif o.status == 'confirmed' %}
+            <span class="badge badge-success">✅ Confirmed</span>
+          {% elif o.status == 'ready' %}
+            <span class="badge badge-primary">📦 Ready</span>
+          {% elif o.status == 'delivered' %}
+            <span class="badge badge-neutral">🎉 Delivered</span>
+          {% else %}
+            <span class="badge badge-neutral">{{ o.status }}</span>
+          {% endif %}
+        </td>
+        <td class="font-mono">
+          {% if o.price %}
+            ₹{{ o.price }}
+          {% else %}
+            <span class="text-muted">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if o.pickup_time %}
+            🕐 {{ o.pickup_time }}
+          {% else %}
+            <span class="text-muted">Not set yet</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div class="empty-state">
+  <span class="empty-icon">👕</span>
+  <h3>No Orders Yet</h3>
+  <p>You haven't placed any laundry orders. Click below to get started!</p>
+  <a href="/place_order" class="btn btn-primary">➕ Place Your First Order</a>
+</div>
+{% endif %}
+
+{% endblock %}

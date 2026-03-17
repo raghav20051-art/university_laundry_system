@@ -1,0 +1,109 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🧺 Staff Dashboard</h1>
+    <p class="subtitle">Review and confirm incoming laundry orders</p>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">
+        <span class="alert-icon">{% if category == 'success' %}✅{% elif category == 'danger' %}❌{% else %}ℹ️{% endif %}</span>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+{% if orders %}
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>#ID</th>
+        <th>🚿 Normal Wash Items</th>
+        <th>🧴 Dry Clean Items</th>
+        <th>Status</th>
+        <th>Set Price (₹)</th>
+        <th>Pickup Time</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      {% set items = parse_items(o.items) %}
+      {% set nw_items = items | selectattr("service", "equalto", "Normal Wash") | list %}
+      {% set dc_items = items | selectattr("service", "equalto", "Dry Clean") | list %}
+      <tr>
+        <form method="post">
+          <td class="font-mono text-muted">#{{ o.id }}</td>
+
+          <!-- Normal Wash Items -->
+          <td>
+            {% if nw_items %}
+              {% for i in nw_items %}
+                <span class="badge badge-primary" style="margin:2px;">{{ i.item }} × {{ i.qty }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="text-muted text-sm">—</span>
+            {% endif %}
+          </td>
+
+          <!-- Dry Clean Items -->
+          <td>
+            {% if dc_items %}
+              {% for i in dc_items %}
+                <span class="badge badge-blue" style="margin:2px;">{{ i.item }} × {{ i.qty }}</span>
+              {% endfor %}
+            {% else %}
+              <span class="text-muted text-sm">—</span>
+            {% endif %}
+          </td>
+
+          <td>
+            {% if o.status == 'pending' %}
+              <span class="badge badge-warning">⏳ Pending</span>
+            {% elif o.status == 'confirmed' %}
+              <span class="badge badge-success">✅ Confirmed</span>
+            {% elif o.status == 'ready' %}
+              <span class="badge badge-primary">📦 Ready</span>
+            {% else %}
+              <span class="badge badge-neutral">{{ o.status }}</span>
+            {% endif %}
+          </td>
+
+          <td>
+            <div class="input-group" style="max-width:130px;">
+              <span style="padding:9px 10px;background:var(--surface-2);border:1.5px solid var(--border);border-right:none;border-radius:8px 0 0 8px;font-size:.85rem;color:var(--text-muted);">₹</span>
+              <input type="number" name="price" placeholder="0.00" min="0" step="0.01" required style="border-radius:0 8px 8px 0;border-left:none;">
+            </div>
+          </td>
+
+          <td>
+            <input type="text" name="pickup_time" placeholder="e.g. 5 PM Today" style="max-width:160px;">
+          </td>
+
+          <td>
+            <input type="hidden" name="order_id" value="{{ o.id }}">
+            <button type="submit" class="btn btn-primary btn-sm">✔ Confirm</button>
+          </td>
+        </form>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+<div class="empty-state">
+  <span class="empty-icon">🧺</span>
+  <h3>No Pending Orders</h3>
+  <p>All caught up! New student orders will appear here.</p>
+</div>
+{% endif %}
+
+{% endblock %}

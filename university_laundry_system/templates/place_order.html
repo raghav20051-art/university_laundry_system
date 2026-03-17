@@ -1,0 +1,256 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1>🧺 Place Laundry Order</h1>
+    <p class="subtitle">Fill Normal Wash, Dry Clean, or both in one order</p>
+  </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }}">
+        <span class="alert-icon">{% if category == 'success' %}✅{% elif category == 'danger' %}❌{% else %}ℹ️{% endif %}</span>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<form method="post" id="orderForm">
+<div style="display:flex; flex-direction:column; gap:24px; max-width:780px;">
+
+  <!-- ══ NORMAL WASH SECTION ══ -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🚿 Normal Wash</h3>
+      <span class="badge badge-warning">Max 15 items total (10 regular + 5 small)</span>
+    </div>
+    <div class="card-body">
+
+      <div style="margin-bottom:10px;">
+        <span class="font-semibold">👕 Regular Items</span>
+        <span class="text-muted text-sm"> — max 10 total</span>
+        <span class="badge badge-neutral" id="regularCount">0 / 10</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Kurta</label>
+          <input type="number" name="nw_qty_kurta" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Pajama</label>
+          <input type="number" name="nw_qty_pajama" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Shirt</label>
+          <input type="number" name="nw_qty_shirt" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>T-Shirt</label>
+          <input type="number" name="nw_qty_tshirt" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Pant</label>
+          <input type="number" name="nw_qty_pant" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Lower</label>
+          <input type="number" name="nw_qty_lower" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Shorts</label>
+          <input type="number" name="nw_qty_shorts" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Bedsheet</label>
+          <input type="number" name="nw_qty_bedsheet" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Pillow Cover</label>
+          <input type="number" name="nw_qty_pillow" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Towel</label>
+          <input type="number" name="nw_qty_towel" value="0" min="0" max="10" class="regular-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Dupatta</label>
+          <input type="number" name="nw_qty_dupatta" value="0" min="0" max="10" class="regular-item">
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div style="margin-bottom:10px;">
+        <span class="font-semibold">🧦 Small Items</span>
+        <span class="text-muted text-sm"> — max 5 total</span>
+        <span class="badge badge-neutral" id="smallCount">0 / 5</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:20px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Under Garments</label>
+          <input type="number" name="nw_qty_undergarments" value="0" min="0" max="5" class="small-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Socks</label>
+          <input type="number" name="nw_qty_socks" value="0" min="0" max="5" class="small-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Handkerchief</label>
+          <input type="number" name="nw_qty_hankey" value="0" min="0" max="5" class="small-item">
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--surface-2);">
+        <div class="card-body" style="padding:14px 18px;">
+          <div class="flex-between">
+            <span class="font-medium">Normal Wash Total:</span>
+            <span class="font-semibold font-mono" id="nwTotal">0 / 15</span>
+          </div>
+          <div id="limitWarning" style="display:none; color:var(--danger); margin-top:6px;" class="text-sm">
+            ⚠️ You have exceeded the Normal Wash limit!
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ DRY CLEAN SECTION ══ -->
+  <div class="card">
+    <div class="card-header">
+      <h3>🧴 Dry Clean</h3>
+      <span class="badge badge-blue">No item limit</span>
+    </div>
+    <div class="card-body">
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:20px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Kurta</label>
+          <input type="number" name="dc_qty_kurta" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Pajama</label>
+          <input type="number" name="dc_qty_pajama" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Shirt</label>
+          <input type="number" name="dc_qty_shirt" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>T-Shirt</label>
+          <input type="number" name="dc_qty_tshirt" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Pant</label>
+          <input type="number" name="dc_qty_pant" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Lower</label>
+          <input type="number" name="dc_qty_lower" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Shorts</label>
+          <input type="number" name="dc_qty_shorts" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Bedsheet</label>
+          <input type="number" name="dc_qty_bedsheet" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Pillow Cover</label>
+          <input type="number" name="dc_qty_pillow" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Towel</label>
+          <input type="number" name="dc_qty_towel" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Dupatta</label>
+          <input type="number" name="dc_qty_dupatta" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Under Garments</label>
+          <input type="number" name="dc_qty_undergarments" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Socks</label>
+          <input type="number" name="dc_qty_socks" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Handkerchief</label>
+          <input type="number" name="dc_qty_hankey" value="0" min="0" class="dc-item">
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>🛏️ Blanket</label>
+          <input type="number" name="dc_qty_blanket" value="0" min="0" class="dc-item">
+        </div>
+      </div>
+
+      <div class="card" style="background:var(--surface-2);">
+        <div class="card-body" style="padding:14px 18px;">
+          <div class="flex-between">
+            <span class="font-medium">Dry Clean Total:</span>
+            <span class="font-semibold font-mono" id="dcTotal">0</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══ SUBMIT ══ -->
+  <div class="flex-between">
+    <a href="/student" class="btn btn-secondary">← Back</a>
+    <button type="submit" class="btn btn-primary" id="submitBtn" disabled style="opacity:0.5;">✅ Submit Order</button>
+  </div>
+
+</div>
+</form>
+
+<script>
+  const regularInputs = document.querySelectorAll('.regular-item');
+  const smallInputs   = document.querySelectorAll('.small-item');
+  const dcInputs      = document.querySelectorAll('.dc-item');
+  const regularCount  = document.getElementById('regularCount');
+  const smallCount    = document.getElementById('smallCount');
+  const nwTotal       = document.getElementById('nwTotal');
+  const dcTotal       = document.getElementById('dcTotal');
+  const limitWarning  = document.getElementById('limitWarning');
+  const submitBtn     = document.getElementById('submitBtn');
+
+  function updateCounts() {
+    let regular = 0, small = 0, dc = 0;
+
+    regularInputs.forEach(i => regular += parseInt(i.value) || 0);
+    smallInputs.forEach(i   => small   += parseInt(i.value) || 0);
+    dcInputs.forEach(i      => dc      += parseInt(i.value) || 0);
+
+    const nwTotalVal = regular + small;
+    const exceeded   = regular > 10 || small > 5 || nwTotalVal > 15;
+    const empty      = nwTotalVal === 0 && dc === 0;
+
+    regularCount.textContent = regular + ' / 10';
+    smallCount.textContent   = small   + ' / 5';
+    nwTotal.textContent      = nwTotalVal + ' / 15';
+    dcTotal.textContent      = dc;
+
+    regularCount.className = regular > 10 ? 'badge badge-danger' : 'badge badge-neutral';
+    smallCount.className   = small   > 5  ? 'badge badge-danger' : 'badge badge-neutral';
+
+    limitWarning.style.display = exceeded ? 'block' : 'none';
+    submitBtn.disabled         = exceeded || empty;
+    submitBtn.style.opacity    = (exceeded || empty) ? '0.5' : '1';
+  }
+
+  regularInputs.forEach(i => i.addEventListener('input', updateCounts));
+  smallInputs.forEach(i   => i.addEventListener('input', updateCounts));
+  dcInputs.forEach(i      => i.addEventListener('input', updateCounts));
+</script>
+
+{% endblock %}

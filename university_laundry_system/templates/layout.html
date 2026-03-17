@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Laundry System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">
+    <div class="nav-icon">🧺</div>
+    University Laundry
+  </a>
+
+  <div class="nav-links">
+    <a href="/student">👕 Student</a>
+    <a href="/staff">🧑‍💼 Staff</a>
+    <a href="/dry_clean">🧴 Dry Clean</a>
+  </div>
+
+  <div class="nav-user">
+    <div class="nav-avatar">U</div>
+    <a href="/logout" class="btn btn-sm" style="color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:5px 12px;">Logout</a>
+  </div>
+</nav>
+
+<div class="container">
+  {% block content %}{% endblock %}
+</div>
+
+</body>
+</html>
