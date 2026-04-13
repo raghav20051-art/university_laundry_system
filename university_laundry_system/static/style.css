@@ -695,7 +695,6 @@ input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--p
   z-index: 200;
   padding: 24px;
 }
-
 .modal {
   background: var(--surface);
   border-radius: var(--radius);
@@ -785,3 +784,216 @@ input[type="checkbox"], input[type="radio"] { width: auto; accent-color: var(--p
 .divider         { height: 1px; background: var(--border); margin: 20px 0; }
 .cursor-pointer  { cursor: pointer; }
 .select-none     { user-select: none; }
+/* =========================================
+   DARK THEME OVERRIDE
+   Paste at end of style.css
+========================================= */
+
+:root{
+  --primary:#22c1a1;
+  --primary-light:#2dd4bf;
+  --primary-dark:#0f766e;
+
+  --accent:#f59e0b;
+  --accent-soft:#3b2f00;
+
+  --bg:#020617;
+  --surface:#0f172a;
+  --surface-2:#1e293b;
+
+  --border:#334155;
+
+  --text:#f1f5f9;
+  --text-muted:#94a3b8;
+
+  --danger:#ef4444;
+  --danger-soft:#3b1a1a;
+
+  --success:#22c55e;
+  --success-soft:#1a2e22;
+
+  --warning:#f59e0b;
+  --warning-soft:#3a2e0a;
+
+  --shadow-sm:0 1px 4px rgba(0,0,0,.6);
+  --shadow:0 6px 20px rgba(0,0,0,.7);
+  --shadow-lg:0 20px 60px rgba(0,0,0,.9);
+}
+
+/* BODY BACKGROUND */
+
+body{
+  background:linear-gradient(
+      135deg,
+      #020617,
+      #0f172a,
+      #1e293b
+  );
+  background-attachment:fixed;
+}
+
+/* NAVBAR */
+
+nav{
+  background:rgba(15,23,42,.85);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+}
+
+nav a{
+  color:#cbd5f5;
+}
+
+nav a:hover{
+  background:rgba(255,255,255,.08);
+  color:white;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+  background:#020617;
+  border-right:1px solid var(--border);
+}
+
+.sidebar a:hover{
+  background:rgba(255,255,255,.05);
+}
+
+/* CARDS */
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  backdrop-filter:blur(6px);
+}
+
+.card:hover{
+  transform:translateY(-4px);
+  box-shadow:var(--shadow);
+}
+
+/* STAT CARDS */
+
+.stat-card{
+  background:var(--surface);
+}
+
+.stat-card:hover{
+  transform:translateY(-3px);
+}
+
+/* TABLE */
+
+table{
+  background:var(--surface);
+}
+
+thead{
+  background:#1e293b;
+}
+
+tbody tr:hover{
+  background:rgba(255,255,255,.04);
+}
+
+/* BUTTONS */
+
+.btn-primary{
+  background:linear-gradient(
+      135deg,
+      #14b8a6,
+      #0ea5e9
+  );
+}
+
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 6px 18px rgba(0,0,0,.7);
+}
+
+.btn-secondary{
+  background:#1e293b;
+  border:1px solid var(--border);
+  color:var(--text);
+}
+
+.btn-secondary:hover{
+  background:#334155;
+}
+
+/* INPUTS */
+
+input,
+select,
+textarea{
+  background:#020617;
+  border:1px solid var(--border);
+  color:var(--text);
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+  border-color:#14b8a6;
+  box-shadow:0 0 0 2px rgba(20,184,166,.3);
+}
+
+/* MODAL */
+
+.modal{
+  background:#0f172a;
+  border:1px solid var(--border);
+}
+
+/* PAGINATION */
+
+.pagination a{
+  background:#020617;
+  border:1px solid var(--border);
+}
+
+.pagination a:hover{
+  background:#1e293b;
+}
+
+/* LOGIN PAGE */
+
+.auth-wrapper{
+  background:linear-gradient(
+      135deg,
+      #020617,
+      #0f172a,
+      #1e293b
+  );
+}
+
+.auth-card{
+  background:#0f172a;
+  border:1px solid var(--border);
+}
+
+/* ALERTS */
+
+.alert{
+  background:#020617;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar{
+  width:8px;
+}
+
+::-webkit-scrollbar-track{
+  background:#020617;
+}
+
+::-webkit-scrollbar-thumb{
+  background:#334155;
+  border-radius:6px;
+}
+
+::-webkit-scrollbar-thumb:hover{
+  background:#475569;
+}
